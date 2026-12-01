@@ -21,7 +21,7 @@ inputs:
   test_scope:
     required: false
     default: 'full'
-    description: "Test scope: 'p0', 'p1', 'p2', or 'full' (runs p0, p1, p2 one by one). Comma-separated values allowed."
+    description: "Test scope: 'p0', 'p1', 'p2', 'acceptance/<component>' (onednn, triton-xpu, driver, oneapi, omix), or 'full' (runs p0, p1, p2 one by one). Comma-separated values allowed."
 
 runs:
   using: composite
@@ -46,6 +46,17 @@ runs:
         for tier in $(echo "${{ inputs.test_scope }}" | tr ',' ' '); do
           case "${tier}" in
             p0|p1|p2) task_files="${task_files:+$task_files,}./benchmarks/dynamo/${tier}/config.yaml" ;;
+            acceptance/*|acceptance_*)
+              comp="${tier#acceptance/}"
+              comp="${comp#acceptance_}"
+              [ "${comp}" = "triton" ] && comp="triton-xpu"
+              case "${comp}" in
+                onednn|triton-xpu|driver|oneapi|omix)
+                  task_files="${task_files:+$task_files,}./benchmarks/dynamo/acceptance/${comp}/config.yaml"
+                  ;;
+                *) echo "ERROR: unknown acceptance test_scope '${tier}'" >&2; exit 1 ;;
+              esac
+              ;;
             full) task_files="${task_files:+$task_files,}./benchmarks/dynamo/p0/config.yaml,./benchmarks/dynamo/p1/config.yaml,./benchmarks/dynamo/p2/config.yaml" ;;
             *) echo "ERROR: unknown test_scope '${tier}'" >&2; exit 1 ;;
           esac

@@ -224,6 +224,35 @@ runs:
           exit "${rc}"
         fi
 
+    - name: acceptance_ut
+      shell: timeout 72000 bash -xe -o pipefail {0}
+      if: ${{ startsWith(inputs.ut_name, 'acceptance_') }}
+      env:
+        PYTORCH_TEST_WITH_SLOW: 1
+        PYTORCH_ROOT_DIR: ${{ github.workspace }}/pytorch
+      run: |
+        ut_name="${{ inputs.ut_name }}"
+        comp="${ut_name#acceptance_}"
+        [ "${comp}" = "triton" ] && comp="triton-xpu"
+        case "${comp}" in
+          onednn|triton-xpu|driver|oneapi|omix) ;;
+          *) echo "ERROR: unknown acceptance UT component '${comp}'" >&2; exit 1 ;;
+        esac
+        export XML_OUTPUT_DIR="${UT_JUNIT_DIR}"
+        export XML_PREFIX="${ut_name}_with_"
+        cd "${GITHUB_WORKSPACE}/pytorch/"
+        # JUnit reports test failures; only runner errors fail this step.
+        rc=0
+        python "${GITHUB_WORKSPACE}/torch-xpu-ops/.ci/benchmarks/p0/run_ut.py" \
+          --config "${GITHUB_WORKSPACE}/torch-xpu-ops/.ci/benchmarks/acceptance/${comp}/ut.yml" \
+          --reproduce-log "${UT_LOG_DIR}/reproduce_${ut_name}.log" \
+          2> "${UT_LOG_DIR}/${ut_name}_with_skip_test_error.log" \
+          | tee "${UT_LOG_DIR}/${ut_name}_with_skip_test.log" || rc=$?
+        if [ "${rc}" -gt 1 ]; then
+          echo "Acceptance UT runner error (exit ${rc}), see ${UT_LOG_DIR}/${ut_name}_with_skip_test_error.log"
+          exit "${rc}"
+        fi
+
     - name: upstream_ut
       shell: timeout 172800 bash -e -o pipefail {0}
       if: ${{ contains(inputs.ut_name, 'upstream_') }}

@@ -99,13 +99,29 @@ def build_plan(config, selected, roots, output, prefix, run_id):
                 ):
                     raise ValueError(f"Invalid test path: {path!r}")
                 require_mapping(options, path)
-                if set(options) - {"skip"}:
-                    raise ValueError(f"Unknown options for {path}: {set(options)}")
+                unknown = set(options) - {"skip", "select", "filter"}
+                if unknown:
+                    raise ValueError(f"Unknown options for {path}: {unknown}")
                 cases = options.get("skip", [])
                 if not isinstance(cases, list) or any(
                     not isinstance(case, str) or not case.strip() or any(c in case for c in "\r\n\0") for case in cases
                 ):
                     raise ValueError(f"Invalid skip cases for {path}")
+                nodes = options.get("select", [])
+                if (
+                    not isinstance(nodes, list)
+                    or len(set(nodes)) != len(nodes)
+                    or any(
+                        not isinstance(node, str) or not node.strip() or any(c in node for c in "\r\n\0")
+                        for node in nodes
+                    )
+                ):
+                    raise ValueError(f"Invalid select nodes for {path}")
+                keyword = options.get("filter")
+                if keyword is not None and (
+                    not isinstance(keyword, str) or not keyword.strip() or any(c in keyword for c in "\r\n\0")
+                ):
+                    raise ValueError(f"Invalid filter expression for {path}")
                 if group not in selected:
                     continue
                 if not (root / path).is_file():
@@ -113,9 +129,11 @@ def build_plan(config, selected, roots, output, prefix, run_id):
                     print(f"WARNING: test file does not exist: {root / path}", file=sys.stderr, flush=True)
                 name = f"{prefix}{group}__{repo}__{path.replace('/', '__')}_{run_id}"
                 junit = output / f"{name}.xml"
-                command = pytest_command() + [path, f"--rootdir={root}", f"--junit-xml={junit}"] + [
-                    f"--deselect={path}::{case}" for case in cases
-                ]
+                targets = [f"{path}::{node}" for node in nodes] if nodes else [path]
+                command = pytest_command() + targets + [f"--rootdir={root}", f"--junit-xml={junit}"]
+                if keyword is not None:
+                    command += ["-k", keyword]
+                command += [f"--deselect={path}::{case}" for case in cases]
                 tasks.append(
                     Task(
                         group,

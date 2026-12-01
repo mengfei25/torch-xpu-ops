@@ -1,0 +1,136 @@
+# Copyright 2020-2026 Intel Corporation
+# Licensed under the Apache License, Version 2.0
+#
+# oneAPI acceptance UT scope: DPC++/SYCL AOT packaging & runtime, ATen SYCL native kernels, oneMKL (BLAS/LAPACK/FFT), and SYCL-TLA FlashAttention.
+# Paths are relative to the selected repository root. Run with .ci/benchmarks/p0/run_ut.py --config <this-file>.
+groups:
+  sycl-aot:
+    pytorch:
+      test/inductor/test_aot_inductor_package.py:
+        select:
+          - "TestAOTInductorPackage_xpu"
+          - "TestAOTInductorPackageCpp_xpu"
+        skip:
+          - "TestAOTInductorPackageCpp_xpu::test_compile_with_exporter"
+          - "TestAOTInductorPackageCpp_xpu::test_compile_with_exporter_weights"
+          - "TestAOTInductorPackageCpp_xpu::test_compile_after_package_static"
+          - "TestAOTInductorPackageCpp_xpu::test_compile_standalone_cos"
+          - "TestAOTInductorPackageCpp_xpu::test_compile_after_package"
+          - "TestAOTInductorPackageCpp_xpu::test_compile_after_package_multi_arch"
+      test/inductor/test_aot_inductor.py:
+        select:
+          - "AOTInductorTestABICompatibleGpu"
+        skip:
+          - "AOTInductorTestABICompatibleGpu::test_update_user_managed_buffer_xpu"
+          - "AOTInductorTestABICompatibleGpu::test_aoti_debug_printer_codegen_xpu"
+  sycl-aten-kernels:
+    pytorch:
+      test/test_masked.py: {}
+      test/test_shape_ops.py: {}
+      test/test_view_ops.py: {}
+    xpu_ops:
+      test/xpu/test_ops_xpu.py:
+        filter: "test_compare_cpu or test_out_ or test_noncontiguous_samples or test_backward"
+        skip:
+          - "TestFakeTensorXPU::test_fake_crossref_backward_amp_torch_ops_aten__efficient_attention_forward_xpu_float32"
+          - "TestCommonXPU::test_out_ormqr_xpu_float32"
+          - "TestCommonXPU::test_noncontiguous_samples_histogramdd_xpu_float32"
+          - "TestCompositeComplianceXPU::test_view_replay_histogramdd_xpu_float32"
+          - "TestCommonXPU::test_compare_cpu_topk_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_conv1d_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_conv2d_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_conv3d_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_conv_transpose1d_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_conv_transpose2d_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_conv_transpose3d_xpu_float32"
+          - "TestCompositeComplianceXPU::test_view_replay_torch_ops_aten__efficient_attention_forward_xpu_float32"
+          - "TestCommonXPU::test_out_torch_ops_aten__efficient_attention_forward_xpu_float32"
+          - "TestCommonXPU::test_out_torch_ops_aten__flash_attention_forward_xpu_float16"
+          - "TestCommonXPU::test_variant_consistency_eager_histogramdd_xpu_float32"
+          - "TestCommonXPU::test_out_triangular_solve_xpu_float32"
+          - "TestCompositeComplianceXPU::test_cow_input_torch_ops_aten__efficient_attention_forward_xpu_float32"
+          - "TestMathBitsXPU::test_neg_view_histogramdd_xpu_float64"
+          - "TestCommonXPU::test_out_warning_histogramdd_xpu"
+          - "TestCommonXPU::test_variant_consistency_eager_torch_ops_aten__efficient_attention_forward_xpu_float32"
+          - "TestCommonXPU::test_out_warning_torch_ops_aten__efficient_attention_forward_xpu"
+          - "TestCommonXPU::test_out_warning_torch_ops_aten__flash_attention_forward_xpu"
+          - "TestCommonXPU::test_python_ref__refs_true_divide_xpu_complex32"
+          - "TestCommonXPU::test_out_cholesky_inverse_xpu_float32"
+          - "TestCommonXPU::test_out_geqrf_xpu_float32"
+          - "TestCommonXPU::test_out_histogramdd_xpu_float32"
+          - "TestFakeTensorXPU::test_fake_crossref_backward_no_amp_torch_ops_aten__efficient_attention_forward_xpu_float32"
+          - "TestCompositeComplianceXPU::test_operator_histogramdd_xpu_float32"
+          - "TestCommonXPU::test_dtypes_histogramdd_xpu"
+          - "TestCommonXPU::test_dtypes_torch_ops_aten__efficient_attention_forward_xpu"
+          - "TestCommonXPU::test_dtypes_torch_ops_aten__flash_attention_forward_xpu"
+          - "TestCompositeComplianceXPU::test_cow_input_nn_functional_grid_sample_xpu_float32"
+          - "TestCompositeComplianceXPU::test_forward_ad_nn_functional_grid_sample_xpu_float32"
+          - "TestCommonXPU::test_out_histc_xpu_float32"
+          - "TestCommonXPU::test_numpy_ref_linalg_tensorinv_xpu_float64"
+          - "TestCompositeComplianceXPU::test_backward_nn_functional_conv3d_xpu_float32"
+      test/xpu/test_unary_ufuncs_xpu.py:
+        filter: "not __refs_ and not float64 and not complex128"
+        skip:
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_tan_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_tanh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_acosh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_asin_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_asinh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_asinh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_nn_functional_tanhshrink_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_round_decimals_3_xpu_bfloat16"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_tan_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal_tanh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large__refs_acosh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large__refs_asinh_xpu_complex128"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large__refs_asinh_xpu_complex32"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large__refs_asinh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal__refs_asinh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_nn_functional_tanhshrink_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_polygamma_polygamma_n_1_xpu_float16"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_polygamma_polygamma_n_2_xpu_float16"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_polygamma_polygamma_n_3_xpu_float16"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_polygamma_polygamma_n_4_xpu_float16"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_acos_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_acosh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_asin_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal_round_decimals_3_xpu_bfloat16"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_asinh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_normal__refs_nn_functional_tanhshrink_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large_acosh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large_asinh_xpu_complex128"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large_asinh_xpu_complex32"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_large_asinh_xpu_complex64"
+          - "TestUnaryUfuncsXPU::test_reference_numerics_extremal__refs_nn_functional_tanhshrink_xpu_complex64"
+      test/xpu/test_binary_ufuncs_xpu.py:
+        filter: "not __refs_ and not float64 and not complex128 and not _jiterator_"
+      test/xpu/test_optim_xpu.py:
+        skip:
+          - "TestOptimRenewedXPU::test_state_dict_with_cuda_params_Muon_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_hook_skips_existing_state_amsgrad_True_Adam_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_numerics_AdamW_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_numerics_Adam_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_hook_skips_existing_state_amsgrad_False_AdamW_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_hook_skips_existing_state_amsgrad_False_Adam_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_hook_skips_existing_state_amsgrad_True_AdamW_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_state_init_amsgrad_False_AdamW_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_state_init_amsgrad_False_Adam_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_state_init_amsgrad_True_AdamW_xpu_float32"
+          - "TestOptimRenewedXPU::test_fused_mixed_precision_state_init_amsgrad_True_Adam_xpu_float32"
+          - "TestOptimRenewedXPU::test_state_dict_cross_device_Muon_xpu_float32"
+      test/xpu/test_sort_and_select_xpu.py: {}
+      test/xpu/test_autograd_xpu.py:
+        select:
+          - "TestAutogradDeviceTypeXPU"
+          - "TestAutogradStreamSynchronizationXPU"
+        skip:
+          - "TestAutogradDeviceTypeXPU::test_profiler_emit_nvtx_xpu"
+          - "TestAutogradDeviceTypeXPU::test_view_copy_xpu"
+          - "TestAutogradDeviceTypeXPU::test_foward_mode_AD_xpu"
+  onemkl-and-sycltla:
+    pytorch:
+      test/xpu/test_transformers.py: {}
+    xpu_ops:
+      test/xpu/test_spectral_ops_xpu.py:
+        skip:
+          - "TestFFTXPU::test_cufft_plan_cache_xpu_float64"

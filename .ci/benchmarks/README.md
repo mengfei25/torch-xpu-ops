@@ -86,6 +86,7 @@ where $|\text{models}_{\text{mode}}|$ is the sum of model-list lengths across su
 The E2E workflow selects scope through the `test_scope` input:
 
 - `p0`, `p1`, `p2`: read `./benchmarks/dynamo/<tier>/config.yaml`.
+- `acceptance/<component>` (`onednn`, `triton-xpu`, `driver`, `oneapi`, `omix`): read `./benchmarks/dynamo/acceptance/<component>/config.yaml` (see [acceptance/README.md](acceptance/README.md) for the matching `ut.yml` files and 1-B60-card budgets).
 - `full`: the union of the p0, p1, and p2 selections. This directory has no root `config.yaml`.
 
 The `.ci/benchmarks/` tree is copied to `./benchmarks/dynamo/` before the run.

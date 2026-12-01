@@ -1,0 +1,55 @@
+# Copyright 2020-2026 Intel Corporation
+# Licensed under the Apache License, Version 2.0
+#
+# Driver acceptance UT scope: Level-Zero runtime/streams/events/allocator/DMA, IGC SPIR-V JIT & AOT binary execution, and PTI hardware profiling.
+# Paths are relative to the selected repository root. Run with .ci/benchmarks/p0/run_ut.py --config <this-file>.
+groups:
+  runtime-driver:
+    pytorch:
+      test/test_xpu.py:
+        skip:
+          - "TestXpu::test_lazy_init"
+          - "TestXpu::test_no_xpu_device_query_on_inductor_import"
+          - "TestXpu::test_wrong_xpu_fork"
+          - "TestXpu::test_xpu_pluggable_allocator"
+    xpu_ops:
+      test/xpu/dynamo/test_streams_xpu.py: {}
+      test/xpu/dynamo/test_deviceguard_xpu.py: {}
+      test/regressions/test_pin_memory.py: {}
+      test/regressions/test_record_stream.py: {}
+      test/regressions/test_copy.py: {}
+      test/regressions/test_copy_downcast_fp8.py: {}
+      test/regressions/test_zero_xpu.py: {}
+  igc-jit-and-aot:
+    pytorch:
+      test/inductor/test_xpu_basic.py: {}
+      test/inductor/test_triton_kernels.py: {}
+      test/inductor/test_torchinductor.py:
+        select:
+          - "TritonCodeGenTests"
+          - "SweepInputsGPUTest"
+        skip:
+          - "TritonCodeGenTests::test_indirect_device_assert"
+      test/inductor/test_flex_decoding.py:
+        select:
+          - "TestFlexDecodingXPU"
+        filter: "test_built_in_score_mods or test_GQA_score_mod0 or test_gqa_block_m_fits_sparse_q_block"
+      test/inductor/test_kernel_benchmark.py: {}
+      test/inductor/test_aot_inductor.py:
+        select:
+          - "AOTInductorTestABICompatibleGpu"
+        skip:
+          - "AOTInductorTestABICompatibleGpu::test_update_user_managed_buffer_xpu"
+          - "AOTInductorTestABICompatibleGpu::test_aoti_debug_printer_codegen_xpu"
+  profiling:
+    pytorch:
+      test/profiler/test_execution_trace.py: {}
+      test/profiler/test_memory_profiler.py: {}
+      test/profiler/test_profiler_tree.py:
+        skip:
+          - "TestProfilerTree::test_profiler_experimental_tree_with_stack_and_torch_dispatch"
+          - "TestProfilerTree::test_profiler_experimental_tree_with_stack_and_torch_function"
+          - "TestProfilerTree::test_profiler_experimental_tree_with_stack_and_modules"
+    xpu_ops:
+      test/profiling/test_issue_reproducers.py: {}
+      test/profiling/test_rn50_profiling.py: {}

@@ -1,0 +1,50 @@
+# Copyright 2020-2026 Intel Corporation
+# Licensed under the Apache License, Version 2.0
+#
+# Triton-XPU acceptance UT scope: Triton kernels/heuristics/syntax/wrapper/helpers/benchmark, FlexAttention/Decoding, and Inductor XPU codegen.
+# Paths are relative to the selected repository root. Run with .ci/benchmarks/p0/run_ut.py --config <this-file>.
+groups:
+  triton-core:
+    pytorch:
+      test/inductor/test_triton_heuristics.py: {}
+      test/inductor/test_triton_kernels.py: {}
+      test/inductor/test_triton_syntax.py: {}
+      test/inductor/test_triton_wrapper.py: {}
+      test/inductor/test_codegen_triton.py: {}
+      test/inductor/test_triton_helpers.py: {}
+      test/inductor/test_kernel_benchmark.py: {}
+  triton-inductor:
+    pytorch:
+      test/inductor/test_flex_attention.py:
+        select:
+          - "TestFlexAttentionXPU"
+        filter: "(test_built_in_score_mods or test_GQA_score_mod0 or test_causal_mask or test_non_sparse) and float16"
+      test/inductor/test_flex_decoding.py:
+        select:
+          - "TestFlexDecodingXPU"
+        filter: "test_built_in_score_mods or test_GQA_score_mod0 or test_gqa_block_m_fits_sparse_q_block"
+      test/inductor/test_torchinductor.py:
+        select:
+          - "GPUTests"
+          - "TritonCodeGenTests"
+          - "SweepInputsGPUTest"
+        filter: "not conv2d_backward_parametrized"
+        skip:
+          - "GPUTests::test_topk_xpu"
+          - "TritonCodeGenTests::test_indirect_device_assert"
+      test/inductor/test_torchinductor_opinfo.py:
+        select:
+          - "TestInductorOpInfoXPU"
+          - "TestInductorNextafterXPU"
+        filter: "float16 or int32 or bool or nextafter"
+        skip:
+          - "TestInductorOpInfoXPU::test_comprehensive_combinations_xpu_float16"
+          - "TestInductorOpInfoXPU::test_comprehensive_nn_functional_max_pool3d_xpu_float32"
+          - "TestInductorOpInfoXPU::test_comprehensive_nn_functional_max_pool3d_xpu_float64"
+          - "TestInductorOpInfoXPU::test_comprehensive_nn_functional_interpolate_bicubic_xpu_float16"
+          - "TestInductorNextafterXPU::test_nextafter_noncontiguous_False_xpu_float32"
+          - "TestInductorNextafterXPU::test_nextafter_noncontiguous_False_xpu_float64"
+          - "TestInductorNextafterXPU::test_nextafter_noncontiguous_True_xpu_float32"
+          - "TestInductorNextafterXPU::test_nextafter_noncontiguous_True_xpu_float64"
+    xpu_ops:
+      test/xpu/dynamo/test_regional_inductor_xpu.py: {}
